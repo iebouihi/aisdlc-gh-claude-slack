@@ -19,11 +19,21 @@ class Delivery(Refinement):
         return f"{self.dv['branch_prefix']}{n}"
 
     def agent_args(self, conf=None):
-        """CLI arguments and settings for the Claude Code GitHub Action, from config."""
+        """CLI arguments, settings and model provider for the Claude Code GitHub Action, from config.
+
+        `provider` (config `providers`) picks the endpoint and the repo secret holding its key;
+        with a provider other than anthropic, the model is `<provider>_model` when set.
+        """
         conf = conf or self.dv
-        args = f"--agent {shlex.quote(conf['agent'])} --model {shlex.quote(conf['model'])} " \
+        provider = conf.get("provider") or "anthropic"
+        if provider not in self.cfg["providers"]:
+            raise ValueError(f"unknown provider {provider!r}")
+        p = self.cfg["providers"][provider]
+        model = conf.get(f"{provider}_model") or conf["model"]
+        args = f"--agent {shlex.quote(conf['agent'])} --model {shlex.quote(model)} " \
                f"--max-turns {int(conf['max_turns'])}"
-        return {"claude_args": args, "settings": conf["settings"]}
+        return {"claude_args": args, "settings": conf["settings"], "provider": provider,
+                "base_url": p["base_url"], "secret": p["secret"]}
 
     def thread_root(self, n):
         thread = self.thread_of(self.gh("GET", f"/issues/{n}/comments?per_page=100"))

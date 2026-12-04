@@ -61,6 +61,18 @@ designer agent runs through the same app).
 
 Optional: `TEST_CLAUDE_MODEL` overrides `testing.model` (the tester agent).
 
+### Model provider of the developer agent (OpenRouter)
+The developer agent (features, bug fixes and `@claude` on their PRs) runs Claude Code with its
+model calls sent to OpenRouter (`config/refinement.yml` → `delivery.provider: openrouter`).
+1. Create a key at https://openrouter.ai/settings/keys and add it as the repo secret
+   **`OPENROUTER_API_KEY`**.
+2. Optional repo variables: `DEV_OPENROUTER_MODEL` (an OpenRouter slug, default
+   `anthropic/claude-sonnet-5.5`) and `DEV_PROVIDER=anthropic` to go back to the Claude API with
+   `ANTHROPIC_API_KEY`.
+Other agents keep `anthropic`; give any of them `provider: openrouter` and an `openrouter_model` in
+its config section to move it too. Claude Code is tuned for Anthropic models: a non-Anthropic
+slug may not follow the skills and tools well.
+
 ### Token usage
 Nothing to set up: the first recorded call creates the orphan `metrics` branch
 (`token-usage/issue-<n>-<title>.csv`) and a "Token usage" comment on the issue. Prices used to

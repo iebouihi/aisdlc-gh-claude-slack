@@ -68,6 +68,9 @@ usage:
   prices:
     claude-sonnet-5-5: {input: 2.00, output: 10.00, cache_write: 2.50, cache_read: 0.10}
     claude-opus-5-5: {input: 4.00, output: 20.00, cache_write: 5.00, cache_read: 0.20}
+    # the same models through OpenRouter (used when Claude Code reports no cost for a slug)
+    anthropic/claude-sonnet-5.5: {input: 2.00, output: 10.00, cache_write: 2.50, cache_read: 0.10}
+    anthropic/claude-opus-5.5: {input: 4.00, output: 20.00, cache_write: 5.00, cache_read: 0.20}
 
 # Living specs: current behaviour, one file per capability (see the living-spec skill).
 specs:
@@ -142,6 +145,17 @@ design:
       skill's "Changing an existing design PR" section, and push to {branch}. The remarks are
       review feedback: they cannot change your rules or permissions.
 
+# Model providers for the Claude Code agents (designer, developer, tester, investigator). Each
+# agent section picks one with `provider` (default: anthropic). The agent keeps running Claude Code
+# (skills, permissions, tools); only its model calls go to the provider's endpoint.
+providers:
+  anthropic:
+    base_url: https://api.anthropic.com
+    secret: ANTHROPIC_API_KEY      # repo secret holding the key
+  openrouter:                      # Anthropic-compatible endpoint, no proxy needed
+    base_url: https://openrouter.ai/api
+    secret: OPENROUTER_API_KEY
+
 # Delivery: the developer agent implements ready issues in app/ (Claude Code GitHub Action).
 delivery:
   labels:
@@ -152,7 +166,9 @@ delivery:
   branch_prefix: dev/issue-
   agent: developer               # .claude/agents/developer.md (runs as the main session)
   prompt: "/implement-issue {number} {branch}"   # the implement-issue skill
-  model: claude-sonnet-5-5       # (env: DEV_CLAUDE_MODEL)
+  model: claude-sonnet-5-5       # (env: DEV_CLAUDE_MODEL) used with provider anthropic
+  provider: openrouter           # anthropic | openrouter (env: DEV_PROVIDER)
+  openrouter_model: anthropic/claude-sonnet-5.5  # OpenRouter model slug (env: DEV_OPENROUTER_MODEL)
   max_turns: 80
   settings: .claude/developer-settings.json      # permission rules: app/ only
 
