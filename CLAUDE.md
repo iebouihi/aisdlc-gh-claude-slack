@@ -64,6 +64,13 @@ This repo runs the requirement refinement workflow for **good-habit-tracker**
   agent workflow). Two outputs: one "Token usage" comment on the issue (a table, edited in place)
   and `token-usage/issue-<n>-<title>.csv` on the orphan `metrics` branch (never main).
 
+## Model providers
+- Each Claude Code agent picks a provider in `config/refinement.yml` (`providers`, then `provider`
+  in its section; default `anthropic`). The developer agent uses `openrouter`: Claude Code runs
+  as before, its model calls go to OpenRouter's Anthropic-compatible endpoint with the
+  `OPENROUTER_API_KEY` secret and the model `delivery.openrouter_model`. Repo variables
+  `DEV_PROVIDER` and `DEV_OPENROUTER_MODEL` switch it without a code change.
+
 ## Bugs
 - Bugs (issue type **Bug**, or the `bug` label: issue types can't be set on personal repos): `need-fix` starts the `bug-investigator` agent (root cause, no code
   changes, report format in `root-cause-report`); `fix-approved` (after validation) starts the

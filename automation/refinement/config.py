@@ -15,6 +15,8 @@ ENV_OVERRIDES = {
     ("claude", "model"): "CLAUDE_MODEL",
     ("design", "model"): "DESIGN_CLAUDE_MODEL",
     ("delivery", "model"): "DEV_CLAUDE_MODEL",
+    ("delivery", "provider"): "DEV_PROVIDER",
+    ("delivery", "openrouter_model"): "DEV_OPENROUTER_MODEL",
     ("testing", "model"): "TEST_CLAUDE_MODEL",
     ("bugs", "investigator", "model"): "BUG_CLAUDE_MODEL",
 }

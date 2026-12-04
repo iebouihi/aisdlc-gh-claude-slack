@@ -85,9 +85,11 @@ jobs:
         if: steps.start.outputs.go == 'true'
         uses: anthropics/claude-code-action@v1
         env:
+          ANTHROPIC_BASE_URL: ${{ steps.start.outputs.base_url }}
           CI: "true"
         with:
-          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          # model provider from config (providers): its key's secret and endpoint
+          anthropic_api_key: ${{ secrets[steps.start.outputs.secret] }}
           prompt: ${{ steps.start.outputs.prompt }}
           claude_args: ${{ steps.start.outputs.claude_args }}
           settings: ${{ steps.start.outputs.settings }}

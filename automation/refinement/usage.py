@@ -111,7 +111,10 @@ def from_execution_file(path, phase, step, prices):
                       int(m.get("cacheCreationInputTokens") or 0), int(m.get("cacheReadInputTokens") or 0),
                       date=stamp, run_url=url)
             cost = m.get("costUSD")
-            u.cost_usd = float(cost) if cost is not None else price(model, u, prices)
+            # a gateway model slug (e.g. OpenRouter's) may come back with no cost: price it from config
+            u.cost_usd = float(cost) if cost else price(model, u, prices)
+            if u.cost_usd is None and cost is not None:
+                u.cost_usd = float(cost)
             rows.append(u)
         return rows
     usage = result.get("usage") or {}

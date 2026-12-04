@@ -52,6 +52,8 @@ jobs:
         env:
           REF: ${{ steps.pr.outputs.ref }}
           DEV_CLAUDE_MODEL: ${{ vars.DEV_CLAUDE_MODEL }}
+          DEV_PROVIDER: ${{ vars.DEV_PROVIDER }}
+          DEV_OPENROUTER_MODEL: ${{ vars.DEV_OPENROUTER_MODEL }}
           DESIGN_CLAUDE_MODEL: ${{ vars.DESIGN_CLAUDE_MODEL }}
       - uses: actions/setup-node@v5
         with:
@@ -59,8 +61,11 @@ jobs:
       - name: Agent applies the request
         id: agent
         uses: anthropics/claude-code-action@v1
+        env:
+          ANTHROPIC_BASE_URL: ${{ steps.args.outputs.base_url }}
         with:
-          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          # model provider from config (providers): its key's secret and endpoint
+          anthropic_api_key: ${{ secrets[steps.args.outputs.secret] }}
           claude_args: ${{ steps.args.outputs.claude_args }}
           settings: ${{ steps.args.outputs.settings }}
       - name: Record token usage (issue comment + CSV on the metrics branch)
